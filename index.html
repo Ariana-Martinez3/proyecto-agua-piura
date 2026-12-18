@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Exploración interactiva de algoritmos para el servicio de agua potable en Piura">
+  <title>Agua potable en Piura</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header>
+    <nav aria-label="Navegación principal">
+      <b>Agua en Piura</b>
+      <button id="menuButton" aria-expanded="false" aria-controls="navLinks">Secciones</button>
+      <div id="navLinks">
+        <a href="#contexto">Contexto</a><a href="#guia">Cómo usar</a><a href="#bloom">Bloom</a>
+        <a href="#tareas">Mantenimiento</a><a href="#kruskal">Fibra</a><a href="#prim">Tuberías</a>
+        <a href="#codigo">Código Java</a><a href="#referencias">Fuentes</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <p>AGUA POTABLE · PIURA</p>
+      <h1>Cómo pueden ayudarnos los algoritmos a organizar el servicio de agua</h1>
+      <p>Explora cuatro ejemplos paso a paso o reemplaza las lecturas, órdenes y rutas por tus propios datos. Mira qué cambia y por qué.</p>
+      <a class="button" href="#guia">Empezar recorrido</a>
+    </div>
+  </header>
+  <main id="main">
+    <section id="contexto">
+      <small>EL CONTEXTO</small><h2>¿Qué se quiere organizar?</h2>
+      <p>Un servicio de agua recibe lecturas de equipos, planifica mantenimiento y conecta instalaciones. Esta página muestra cuatro pequeñas herramientas que podrían ayudar a estudiar esas tareas. Los algoritmos y ejemplos son ilustrativos. No describen el funcionamiento interno de EPS Grau.</p>
+      <div class="facts">
+        <article><b>92,11 %</b><p>Viviendas con cobertura de agua reportada para EPS Grau en 2023.</p></article>
+        <article><b>12,28 h/día</b><p>Promedio de continuidad reportado para 2023: horas de servicio por día.</p></article>
+        <article><b>7,34 mca</b><p>Presión reportada para 2023. “mca” significa metros de columna de agua.</p></article>
+      </div>
+      <p class="note">Estas cifras proceden de SUNASS y sirven solo para entender el contexto. No se usan como datos de los ejemplos, que son inventados.</p>
+    </section>
+
+    <section id="guia" class="shade">
+      <small>RECORRIDO</small><h2>Usa los controles para ver qué ocurre</h2>
+      <div class="architecture guide-cards">
+        <div><b>1. Filtrar lecturas</b><p>Inserta códigos propios o usa los de prueba. Escribe otro código y observa las marcas que revisa.</p></div>
+        <div><b>2. Ordenar mantenimiento</b><p>Cambia tareas, turnos límite o puntos. Avanza y mira cuál entra en el horario.</p></div>
+        <div><b>3. Conectar por fibra</b><p>Ingresa instalaciones y costos relativos para ver qué rutas forman la conexión.</p></div>
+        <div><b>4. Ampliar tuberías</b><p>Ingresa sectores, longitudes y el punto de partida para recalcular el trazado.</p></div>
+      </div>
+      <p class="note">En las secciones de grafos, cada círculo es una instalación o sector. Cada línea es una conexión posible y el número junto a ella es su peso simulado.</p>
+    </section>
+
+    <section id="arquitectura">
+      <small>EL PROYECTO</small><h2>Cuatro tareas relacionadas, cuatro conjuntos de datos</h2>
+      <p>Imagino una operación que recibe lecturas de sensores, organiza visitas de mantenimiento y conecta instalaciones. Cada algoritmo ayuda con una decisión distinta: evitar procesar dos veces una lectura, acomodar tareas en los turnos disponibles, planear un enlace básico de comunicación y comparar un trazado inicial de tuberías.</p>
+      <div class="architecture" role="img" aria-label="Flujo de lecturas a mantenimiento; redes de fibra y tuberías se analizan por separado.">
+        <div><b>Lecturas</b><p>Una alerta de posible repetición se confirma en el registro antes de usarla para tomar decisiones.</p></div>
+        <div><b>Mantenimiento</b><p>Las órdenes confirmadas compiten por los turnos limitados de una cuadrilla.</p></div>
+        <div><b>Fibra</b><p>Kruskal compara rutas hipotéticas para comunicar instalaciones de control.</p></div>
+        <div><b>Tuberías</b><p>Prim compara conexiones hipotéticas desde una estación hacia sectores de servicio.</p></div>
+      </div>
+      <p class="note">Es un caso didáctico: los registros, las tareas y las rutas se inventaron para mostrar decisiones posibles; no describen el sistema real de una empresa de agua.</p>
+    </section>
+
+    <section id="bloom" class="shade">
+      <small>1 · REVISAR LECTURAS</small><h2>Bloom: ¿podría haberse recibido antes?</h2>
+      <div class="explain-grid">
+        <div class="explain-card"><h3>¿Para qué lo usaría aquí?</h3><p>Si llegan muchas lecturas de presión o caudal, el filtro permite revisar rápidamente si el sistema ya vio un mismo código de lectura. Así se evita mandar cada evento a una búsqueda más lenta.</p></div>
+        <div class="explain-card"><h3>¿Qué representa cada casilla?</h3><p>No es un sensor, una tubería ni una cantidad de agua. Es una marca compartida: 0 significa que ningún registro revisado la encendió; 1 significa que uno o más registros la usan. Por eso una marca encendida, por sí sola, no identifica cuál lectura la activó.</p></div>
+        <div class="explain-card"><h3>¿Por qué buscar en el registro exacto?</h3><p>Una lectura nueva puede compartir sus marcas con otras. La búsqueda exacta evita que una lectura útil se descarte por error. En este ejemplo, Bloom sospecha que PIU-CAU-019 ya llegó, pero el registro demuestra que no.</p></div>
+      </div>
+      <div class="demo-panel">
+        <h3>Parte A · Inserta los tres registros</h3>
+        <p>Estos tres códigos son lecturas inventadas que ya llegaron al sistema. Hay 32 casillas de prueba y cada código enciende tres. Pulsa <b>Siguiente</b> para simular que llega y se registra una lectura más; las casillas son marcas internas para encontrar posibles repetidos.</p>
+        <div id="bloomBits" class="bits" aria-label="Tablero de 32 casillas"></div>
+        <p id="bloomStatus" class="step-status" aria-live="polite"></p>
+        <div class="control-row"><button id="bloomPrev">Anterior</button><button id="bloomNext">Insertar siguiente registro</button><button id="bloomReset">Volver al inicio</button></div>
+      </div>
+      <div class="demo-panel">
+        <h3>Parte B · Prueba una consulta</h3>
+        <label for="bloomInput">Escribe el identificador que quieres buscar</label>
+        <div class="control-row"><input id="bloomInput" value="PIU-CAU-019"><button id="bloomCheck">Revisar identificador</button></div>
+        <p id="bloomResult" class="result-box" aria-live="polite">Avanza las inserciones y luego revisa este identificador.</p>
+      </div>
+      <details class="custom-input"><summary>Probar con mis propios códigos de lectura</summary><p>Escribe un código por línea. Al cargar la lista, el tablero se reinicia y podrás insertar cada código, escribir una consulta y ver si coincide con el registro.</p><label for="bloomItemsInput">Códigos ya recibidos, uno por línea</label><textarea id="bloomItemsInput" rows="4">PIU-CAU-001
+PIU-CAU-002
+PIU-PRE-014</textarea><div class="control-row"><button id="bloomLoad" type="button">Cargar mis códigos</button><span id="bloomLoadStatus" class="input-status" aria-live="polite"></span></div></details>
+      <details><summary>¿Qué significa PIU-CAU-001?</summary><p>En este ejemplo, PIU señala el escenario de Piura, CAU y PRE se usan como etiquetas inventadas para lecturas de caudal y presión, y los números distinguen registros. No es el formato real de una empresa. El programa transforma el código completo en tres posiciones; para PIU-CAU-001 son 18, 16 y 3. Esas casillas son marcas compartidas, no sensores ni mediciones.</p></details>
+      <p class="context-box"><b>Relación con el servicio:</b> se busca no contar dos veces una misma lectura en un tablero de monitoreo. Si la respuesta es “posiblemente repetido”, primero se compara el código completo con el registro; solo esa comprobación decide si ya existe.</p>
+    </section>
+
+    <section id="tareas">
+      <small>2 · PROGRAMAR MANTENIMIENTO</small><h2>Job Sequencing: ¿qué órdenes caben antes de su plazo?</h2>
+      <div class="explain-grid">
+        <div class="explain-card"><h3>¿Qué situación representa?</h3><p>Una cuadrilla tiene pocos turnos y varias tareas preventivas por atender. Cada OT es una orden hipotética, como revisar una válvula o calibrar un medidor. Un intervalo es un turno de trabajo simulado, no una hora o fecha real.</p></div>
+        <div class="explain-card"><h3>¿Qué significan los puntos?</h3><p>Son una prioridad inventada para practicar el orden: 80 puntos pone a OT-01 antes que OT-06, con 35. No son dinero ni una evaluación oficial de riesgo. En un servicio real, la prioridad debe definirse con criterios operativos y de seguridad.</p></div>
+      </div>
+      <div class="demo-panel">
+        <h3>Avanza para ver las decisiones</h3>
+        <p>El plazo indica el último turno en que conviene terminar la tarea: plazo 2 permite usar el turno 1 o 2. Avanza para ver cuál orden entra en el horario corto del ejemplo y cuál se queda sin espacio.</p>
+        <div class="cols">
+          <div><div class="scroll"><table><caption>Órdenes de mantenimiento simuladas</caption><thead><tr><th>Orden</th><th>Tarea</th><th>Último turno</th><th>Prioridad</th><th>Decisión</th></tr></thead><tbody id="jobsTable"></tbody></table></div></div>
+          <div><h3>Intervalos disponibles</h3><div id="jobSlots" class="slots"></div><p id="jobTotal" class="total"></p></div>
+        </div>
+        <p id="jobStatus" class="step-status" aria-live="polite"></p>
+        <div class="control-row"><button id="jobsPrev">Anterior</button><button id="jobsNext">Revisar siguiente orden</button><button id="jobsReset">Empezar de nuevo</button></div>
+      </div>
+      <details class="custom-input"><summary>Probar con mis propias órdenes</summary><p>Una orden por línea, con este formato: <code>código | tarea | último turno | puntos</code>. Un turno representa un bloque de trabajo. Al cargar, la página vuelve a ordenar y asignar las órdenes.</p><label for="jobsInput">Órdenes de mantenimiento</label><textarea id="jobsInput" rows="7">OT-01 | Inspeccionar válvula sector norte | 2 | 80
+OT-02 | Calibrar medidor de presión | 1 | 70
+OT-03 | Revisar tablero de bombeo | 2 | 65
+OT-04 | Verificar sensor de caudal | 3 | 60
+OT-05 | Limpiar filtro de telemetría | 3 | 45
+OT-06 | Inspección preventiva de unión | 4 | 35</textarea><div class="control-row"><button id="jobsLoad" type="button">Cargar mis órdenes</button><span id="jobsLoadStatus" class="input-status" aria-live="polite"></span></div></details>
+      <details><summary>¿Por qué se reserva el turno más tarde que todavía sirve?</summary><p>Si una tarea vence en el turno 3, puede ocupar el 1, el 2 o el 3. Al ponerla en el 3 cuando está libre, dejamos los turnos 1 y 2 para otra tarea que venza antes. Es una manera de aprovechar los pocos espacios del horario simulado.</p></details>
+      <p class="context-box"><b>Relación con el servicio:</b> el resultado sirve para proponer cómo acomodar un grupo pequeño de trabajos cuando una cuadrilla tiene turnos limitados. Que OT-03 quede fuera no significa que la tarea no importe: solo indica que no cupo con estos puntos, plazos y cuatro turnos inventados.</p>
+    </section>
+
+    <section id="kruskal" class="shade">
+      <small>3 · CONECTAR INSTALACIONES POR FIBRA</small><h2>Kruskal: elegir conexiones baratas sin formar ciclos</h2>
+      <p>Imagina que sensores y equipos envían datos a instalaciones de control. Los círculos son esos puntos de comunicación; las líneas, posibles tramos de fibra que podrían enlazarlos. El número indica el esfuerzo o costo relativo que asignamos a cada tramo para el ejemplo; no son soles ni distancias medidas.</p>
+      <div class="explain-grid">
+        <div class="explain-card"><h3>¿Para qué sirve en este caso?</h3><p>Para comparar un conjunto de rutas hipotéticas y formar una conexión básica que alcance todas las instalaciones con el menor total de esfuerzo dibujado. La fibra permitiría llevar lecturas al centro de control.</p></div>
+        <div class="explain-card"><h3>¿Por qué se omite una línea?</h3><p>Si sus extremos ya se comunican por las líneas elegidas, añadirla no conecta una instalación nueva. Kruskal la deja fuera de esta red básica. Una red real podría necesitar rutas redundantes de respaldo, que este ejemplo no calcula.</p></div>
+      </div>
+      <div class="graphcols"><div class="demo-panel"><svg id="kruskalGraph" viewBox="0 0 760 420" role="img" aria-label="Grafo de fibra; líneas verdes serán parte de la conexión elegida"></svg><p class="legend"><span class="legend-line chosen"></span> Conexión elegida <span class="legend-line rejected"></span> Conexión descartada</p><p id="kruskalStatus" class="step-status" aria-live="polite"></p><div class="control-row"><button id="kruskalPrev">Anterior</button><button id="kruskalNext">Evaluar siguiente conexión</button><button id="kruskalReset">Volver al inicio</button></div></div><div><h3>Conexiones por revisar</h3><ol id="kruskalTrace" class="trace-list"></ol></div></div>
+      <details class="custom-input"><summary>Probar con mis propias rutas de fibra</summary><p>Una ruta por línea: <code>instalación A | instalación B | costo relativo</code>. El costo es un número que tú asignas para comparar estas opciones; no tiene que ser dinero. La página ordenará tus rutas y mostrará cuáles conectan instalaciones nuevas.</p><label for="kruskalInput">Rutas candidatas de fibra</label><textarea id="kruskalInput" rows="7"></textarea><div class="control-row"><button id="kruskalLoad" type="button">Calcular con estas rutas</button><span id="kruskalLoadStatus" class="input-status" aria-live="polite"></span></div></details>
+      <p class="total">En este ejemplo, las cinco líneas seleccionadas suman 21 unidades relativas. Eso es el menor total entre las conexiones dibujadas; no es un presupuesto ni una propuesta de obra.</p>
+      <details><summary>¿Cómo evita una vuelta innecesaria?</summary><p>El programa recuerda qué instalaciones ya están conectadas. La operación llamada Find pregunta a qué grupo pertenece cada extremo. Union los junta cuando son grupos distintos. Si pertenecen al mismo grupo, la arista cerraría un ciclo y se descarta.</p></details>
+    </section>
+
+    <section id="prim">
+      <small>4 · EXPANDIR TUBERÍAS</small><h2>Prim: partir de la estación y agregar un sector a la vez</h2>
+      <p>Ahora el proyecto cambia de comunicación a distribución de agua. La estación es el punto de partida y los círculos son sectores que se quieren alcanzar. Cada línea representa una tubería posible; el número es una longitud de ejemplo expresada en kilómetros equivalentes inventados, no una medición de campo.</p>
+      <div class="explain-grid">
+        <div class="explain-card"><h3>¿Para qué se aplica?</h3><p>Para comparar posibles conexiones desde una estación y ver una forma de alcanzar todos los sectores con el menor total de longitud que muestran los datos de prueba.</p></div>
+        <div class="explain-card"><h3>¿Qué significa cada elección?</h3><p>La línea verde representa el tramo que el modelo añadiría para alcanzar un sector nuevo. El texto enumera qué lugares ya quedarían unidos. Se elige la opción más corta disponible en el dibujo, no se calcula cómo circularía el agua.</p></div>
+      </div>
+      <div class="graphcols"><div class="demo-panel"><svg id="primGraph" viewBox="0 0 760 420" role="img" aria-label="Grafo de tuberías; estación marcada y conexiones elegidas en verde"></svg><p class="legend"><span class="legend-line chosen"></span> Conexión elegida <span class="legend-line"></span> Conexión aún disponible</p><p id="primStatus" class="step-status" aria-live="polite"></p><div class="control-row"><button id="primPrev">Anterior</button><button id="primNext">Agregar siguiente sector</button><button id="primReset">Volver al inicio</button></div></div><div><h3>Pasos de la expansión</h3><ol id="primTrace" class="trace-list"></ol></div></div>
+      <details class="custom-input"><summary>Probar con mis propias rutas de tubería</summary><p>Una conexión posible por línea: <code>sector A | sector B | longitud</code>. Escribe el punto de abastecimiento como uno de los extremos. El algoritmo partirá de ese punto y añadirá sectores nuevos con la menor longitud disponible.</p><label for="primInput">Conexiones de tubería simuladas</label><textarea id="primInput" rows="8"></textarea><div class="control-row"><label for="primStart">Punto de partida</label><input id="primStart" value="Estación de abastecimiento"><button id="primLoad" type="button">Calcular desde este punto</button><span id="primLoadStatus" class="input-status" aria-live="polite"></span></div></details>
+      <p class="total">El modelo agrega cinco tramos para llegar a cinco sectores y suma 18 km equivalentes simulados. El total solo describe este dibujo y sus longitudes inventadas.</p>
+      <p class="warning"><b>Importante:</b> este dibujo solo elige conexiones dentro del grafo. No calcula presión, caudal, diámetro de tuberías, elevación ni requisitos de obra. No es un plano listo para construir.</p>
+    </section>
+
+    <section class="shade" id="comparacion">
+      <small>RESUMEN</small><h2>¿Qué pregunta responde cada algoritmo?</h2>
+      <div class="scroll"><table><caption>Qué parte del servicio ayuda a estudiar cada ejemplo</caption><thead><tr><th>Algoritmo</th><th>Dato del proyecto que representa</th><th>Para qué se aplica</th><th>Resultado simulado</th></tr></thead><tbody><tr><td>Bloom</td><td>Códigos de lecturas recibidas</td><td>Encontrar posibles repetidos antes de consultar el registro</td><td>Consulta rápida y confirmación exacta</td></tr><tr><td>Job Sequencing</td><td>Órdenes y turnos limitados</td><td>Proponer en qué turno cabe cada orden</td><td>4 tareas, 245 puntos de prioridad inventados</td></tr><tr><td>Kruskal</td><td>Rutas de fibra entre instalaciones</td><td>Comparar una conexión básica de menor costo relativo</td><td>5 tramos, 21 unidades relativas</td></tr><tr><td>Prim</td><td>Rutas de tubería desde una estación</td><td>Comparar cómo alcanzar los sectores con menor longitud dibujada</td><td>5 tramos, 18 km equivalentes inventados</td></tr></tbody></table></div>
+    </section>
+
+    <section id="codigo">
+      <small>CÓDIGO FUENTE</small><h2>Lee un fragmento y abre el programa completo</h2>
+      <p>En cada bloque aparece la parte que decide algo en el ejemplo. Junto a cada fragmento explico qué dato del servicio de agua representa y para qué sirve esa decisión. Pulsa el título para ver el código; el enlace guarda el programa completo.</p>
+      <details><summary>Bloom: marcar una lectura recibida y confirmarla</summary><p>Cada código representa una lectura de prueba. Encender sus casillas permite detectar posibles repeticiones antes de consultar la lista completa; la consulta exacta evita descartar una lectura nueva por equivocación.</p><p class="source-download"><a href="assets/java/FiltroBloom.java" download>Descargar el programa completo</a></p><pre><code>for (int p : posiciones(id)) bits.set(p);
+if (posiblementeContiene(consulta)) {
+    boolean existe = exactos.contains(consulta);
+    System.out.println(existe);
+}</code></pre></details>
+      <details><summary>Job Sequencing: acomodar órdenes en turnos de cuadrilla</summary><p>Los puntos muestran la prioridad acordada para esta simulación. El ciclo intenta ubicar cada trabajo antes del último turno que permite su plazo. Si no hay turno libre, lo deja pendiente para que una persona lo reevalúe.</p><p class="source-download"><a href="assets/java/JobSequencing.java" download>Descargar el programa completo</a></p><pre><code>ordenes.sort(Comparator.comparingInt(Orden::puntos).reversed());
+for (Orden orden : ordenes) {
+    for (int t = Math.min(orden.plazo(), maxPlazo) - 1; t &gt;= 0; t--) {
+        if (slots[t] == null) { slots[t] = orden; break; }
+    }
+}</code></pre></details>
+      <details><summary>Kruskal: comparar posibles rutas de fibra</summary><p>El costo relativo pone primero los tramos que el ejemplo considera menos difíciles de instalar. Se añade uno si permite comunicar instalaciones que aún estaban separadas. Esta regla arma una conexión básica; no revisa respaldo ante cortes.</p><p class="source-download"><a href="assets/java/KruskalFibra.java" download>Descargar el programa completo</a></p><pre><code>for (Arista arista : aristasOrdenadas) {
+    if (uf.unir(arista.a(), arista.b())) mst.add(arista);
+    if (mst.size() == vertices.size() - 1) break;
+}</code></pre></details>
+      <details><summary>Prim: extender desde la estación hacia los sectores</summary><p>Cada tramo seleccionado representa una posible extensión de la red de tuberías del dibujo. El programa agrega el más corto que llega a un sector todavía no conectado y luego vuelve a evaluar las opciones desde ese sector.</p><p class="source-download"><a href="assets/java/PrimTuberias.java" download>Descargar el programa completo</a></p><pre><code>Arista e = frontera.poll();
+if (dentro.contains(e.hacia())) continue;
+dentro.add(e.hacia());
+mst.add(e);</code></pre></details>
+    </section>
+
+    <section id="glosario" class="shade">
+      <small>AYUDA</small><h2>Palabras y símbolos que aparecen en la página</h2>
+      <div class="explain-grid glossary">
+        <article><h3>Casilla de Bloom</h3><p>Marca interna que varios códigos de lectura pueden compartir. No corresponde a un sensor físico.</p></article>
+        <article><h3>Código de lectura</h3><p>Identificador inventado que permite distinguir una lectura en la demostración.</p></article>
+        <article><h3>Turno y plazo</h3><p>El turno es un bloque de trabajo disponible; el plazo es el último bloque que puede ocupar una orden.</p></article>
+        <article><h3>Puntos de prioridad</h3><p>Valor inventado para ordenar las órdenes de mantenimiento del ejemplo.</p></article>
+        <article><h3>Peso de una ruta</h3><p>Número asignado a una conexión: representa costo relativo para fibra o longitud simulada para tubería.</p></article>
+        <article><h3>Conexión redundante</h3><p>Una línea que une lugares que ya tienen camino en el árbol. Puede sobrar para esta conexión básica, aunque una red real podría necesitar respaldo.</p></article>
+      </div>
+    </section>
+
+    <section id="referencias">
+      <small>FUENTES</small><h2>Documentos y artículos consultados</h2>
+      <ol class="refs">
+        <li>Bloom, B. H. (1970). Space/time trade-offs in hash coding with allowable errors. <i>Communications of the ACM, 13</i>(7), 422–426. <a href="https://doi.org/10.1145/362686.362692">DOI</a>.</li>
+        <li>EPS Grau S. A. (2023). <i>Plan Estratégico Institucional 2023–2026</i>. <a href="https://www.epsgrau.pe/webpage/controlador/archivos/35902.pdf">Documento</a>.</li>
+        <li>Kruskal, J. B., Jr. (1956). On the shortest spanning subtree of a graph and the traveling salesman problem. <i>Proceedings of the American Mathematical Society, 7</i>(1), 48–50. <a href="https://doi.org/10.1090/S0002-9939-1956-0078686-7">DOI</a>.</li>
+        <li>Prim, R. C. (1957). Shortest connection networks and some generalizations. <i>The Bell System Technical Journal, 36</i>(6), 1389–1401. <a href="https://doi.org/10.1002/j.1538-7305.1957.tb01515.x">DOI</a>.</li>
+        <li>SUNASS. (2024). <i>Benchmarking regulatorio de las empresas prestadoras 2024: Datos 2023</i>. <a href="https://cdn.www.gob.pe/uploads/document/file/6905316/5964218-benchmarking-regulatorio-de-las-eps-2024-datos-2023-f.pdf">Informe</a>.</li>
+        <li>SUNASS. (2025, 5 de febrero). <i>Más de 13 mil usuarios de Piura acudieron a la Sunass por problemas en servicios de agua potable y saneamiento en 2024</i>. <a href="https://www.gob.pe/institucion/sunass/noticias/1103608-mas-de-13-mil-usuarios-de-piura-acudieron-a-la-sunass-por-problemas-en-servicios-de-agua-potable-y-saneamiento-en-2024">Nota</a>.</li>
+      </ol>
+      <p class="note">Los identificadores, puntos, conexiones y pesos de las demostraciones son simulados.</p>
+    </section>
+  </main>
+  <footer>Modernización operativa del servicio de agua potable en Piura</footer>
+</body>
+</html>
